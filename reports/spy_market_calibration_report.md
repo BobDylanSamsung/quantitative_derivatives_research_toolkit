@@ -284,7 +284,7 @@ This result shows that the retained prices satisfied the solver conditions and p
 
 The two methods produced similar overall levels. The median absolute difference of 0.010519 is about 1.05 volatility points, while the larger RMSE reflects several more substantial discrepancies.
 
-![[Pasted image 20260718172044.png]]
+![](../docs/images/Pasted%20image%2020260718172044.png)
 
 *Figure 1. Calculated European-model implied volatility against Yahoo Finance's supplied implied volatility. The dashed 45-degree line shows exact agreement. The broad alignment confirms similar overall levels, while the visible branches indicate systematic differences.*
 
@@ -301,7 +301,7 @@ The residuals separate by option type and maturity:
 
 Calculated call IVs were generally below Yahoo's estimates, while calculated put IVs were generally above them. The gap widened with maturity.
 
-![[Pasted image 20260718172130.png]]
+![](../docs/images/Pasted%20image%2020260718172130.png)
 
 *Figure 2. Calculated IV minus Yahoo IV against log-forward moneyness, separated by option type. The persistent call and put branches suggest a methodological difference rather than random numerical error.*
 
@@ -320,7 +320,7 @@ The experiment does not establish which explanation dominates, and it does not s
 
 ## 6. Implied-volatility smile results
 
-![[Pasted image 20260718172219.png]]
+![](../docs/images/Pasted%20image%2020260718172219.png)
 
 *Figure 3. OTM SPY implied-volatility smiles plotted against log-forward moneyness for the 27-, 90- and 181-day expirations. OTM puts are used below the forward and OTM calls above it. The dashed vertical line marks $k=0$.*
 
