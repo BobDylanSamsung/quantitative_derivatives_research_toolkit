@@ -17,10 +17,10 @@ A Python toolkit for pricing European options with Black-Scholes-Merton, a Cox-R
 
 ## Key findings
 
-- **SPY implied-volatility calibration.** On a fixed 18 July 2026 snapshot of 892 SPY quotes, 378 quotes (42.4%) passed the filters and all 378 calibrated successfully. Mean implied volatility was 0.185832 versus 0.189335 from Yahoo Finance, with a median absolute difference of 0.010519 and RMSE of 0.023741.
+- **SPY implied-volatility calibration.** On a fixed 18 July 2026 snapshot of 892 SPY quotes, 378 quotes (42.4%) passed the filters and all 378 calibrated successfully. Mean implied volatility was 0.186 versus 0.189 from Yahoo Finance, with a median absolute difference of 0.0105 and RMSE of 0.0237.
 - **Implied-volatility skew.** All three expirations showed a clear downside skew: implied volatility was around 15-17% near the forward and approached 40% at the lowest retained 27-day strikes, compared with roughly 30% at 90 days and 27-28% at 181 days on the downside. The skew flattened with maturity, and one constant volatility could not reproduce the cross-section of prices.
-- **Put-call parity.** Across 135 matched call-put pairs the median absolute parity error was $0.607573; the longest maturity had the largest median error at $1.658747.
-- **CRR convergence.** CRR prices approached the Black-Scholes benchmark as the number of steps increased, with odd-even oscillation. At 500 steps the absolute errors were 0.00005259 (ITM), 0.00399844 (ATM) and 0.00077510 (OTM), and the fitted convergence orders ranged from 0.9515 to 1.0741, close to first order.
+- **Put-call parity.** Across 135 matched call-put pairs the median absolute parity error was $0.608; the longest maturity had the largest median error at $1.66.
+- **CRR convergence.** CRR prices approached the Black-Scholes benchmark as the number of steps increased, with odd-even oscillation. At 500 steps the absolute errors were 5.26 × 10⁻⁵ (ITM), 4.00 × 10⁻³ (ATM) and 7.75 × 10⁻⁴ (OTM), and the fitted convergence orders ranged from 0.95 to 1.07, close to first order.
 - **Monte Carlo variance.** Across 1,350 repeated pricing runs, empirical estimator variance decreased at fitted slopes of -1.02 to -1.05 (theory: -1) and mean standard error at slopes of -0.497 to -0.499 (theory: -0.5). Average 95% confidence-interval coverage was 94-96%, except 80% for the OTM option at 100 simulations. A follow-up precision test reached a $0.01 confidence-interval half-width at 14.5 million (ITM), 8.5 million (ATM) and 3.0 million (OTM) simulations.
 
 ## Figures
