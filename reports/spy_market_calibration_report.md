@@ -320,7 +320,7 @@ The experiment does not establish which explanation dominates, and it does not s
 
 ## 6. Implied-volatility smile results
 
-![](../docs/images/Pasted%20image%2020260718172219.png)
+![](../docs/images/spy_iv_smiles.png)
 
 *Figure 3. OTM SPY implied-volatility smiles plotted against log-forward moneyness for the 27-, 90- and 181-day expirations. OTM puts are used below the forward and OTM calls above it. The dashed vertical line marks $k=0$.*
 

@@ -25,7 +25,7 @@ A Python toolkit for pricing European options with Black-Scholes-Merton, a Cox-R
 
 ## Figures
 
-![OTM SPY implied-volatility smiles against log-forward moneyness for 27, 90 and 181 days to expiry](docs/images/Pasted%20image%2020260718172219.png)
+![OTM SPY implied-volatility smiles against log-forward moneyness for 27, 90 and 181 days to expiry](docs/images/spy_iv_smiles.png)
 
 *Figure 3 of `reports/spy_market_calibration_report.md`: OTM SPY implied-volatility smiles against log-forward moneyness for the 27-, 90- and 181-day expirations.*
 
