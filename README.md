@@ -113,7 +113,6 @@ uv run pytest
 │   └── utils/                 # convergence and variance experiment helpers
 ├── tests/                     # pytest suite
 ├── LICENSE
-├── main.py
 ├── pyproject.toml
 ├── README.md
 └── uv.lock
