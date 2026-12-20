@@ -1,407 +1,127 @@
 # Quantitative Derivatives Research Toolkit
 
-> A research-driven investigation into analytical and numerical methods for pricing financial derivatives.
+[![CI](https://github.com/BobDylanSamsung/quantitative_derivatives_research_toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/BobDylanSamsung/quantitative_derivatives_research_toolkit/actions/workflows/ci.yml)
 
----
+A Python toolkit for pricing European options with Black-Scholes-Merton, a Cox-Ross-Rubinstein binomial tree and Monte Carlo simulation, including analytical Greeks and a Brent-method implied-volatility solver. The reports in `reports/` study convergence and variance of the numerical methods and calibrate the model against a fixed SPY option-chain snapshot.
 
-# Executive Summary
+## What's implemented
 
-The purpose of this project is to investigate the mathematical models used to determine the fair value of financial derivatives. Rather than building a simple options calculator, the project aims to develop a reusable Python library implementing multiple pricing algorithms while systematically evaluating their mathematical accuracy, computational efficiency and practical trade-offs.
+- **Black-Scholes-Merton pricing** for European calls and puts with a continuous dividend yield (`src/derivative_pricing/pricing/black_scholes_model.py`).
+- **Cox-Ross-Rubinstein binomial tree** for European calls and puts, with configurable step count and a dividend-adjusted risk-neutral probability (`src/derivative_pricing/pricing/cox_ross_rubinstein_model.py`).
+- **Monte Carlo pricing** with seeded random draws, sample-mean price, standard error and a normal-approximation confidence interval (`src/derivative_pricing/pricing/monte_carlo_model.py`).
+- **Analytical Greeks** delta, gamma, vega, theta and rho for Black-Scholes, with vega and rho per one percentage point and theta per calendar day (`src/derivative_pricing/greeks/greeks.py`).
+- **Implied-volatility solver** using Brent's method, with input validation, no-arbitrage price-bound checks and convergence diagnostics (`src/derivative_pricing/calibration/implied_volatility.py`).
+- **Option-chain utilities** to select target expirations, download and snapshot Yahoo Finance quotes through `yfinance`, filter quotes by liquidity and moneyness, and calibrate the chain (`src/derivative_pricing/calibration/option_chain.py`, `scripts/download_option_chain.py`).
+- **Experiment helpers** for CRR convergence analysis and Monte Carlo variance, coverage and required-simulation studies (`src/derivative_pricing/utils/`).
+- **Test suite** of 120 pytest tests covering pricing models, Greeks, dividends, implied volatility and Monte Carlo behaviour.
 
-The project is intentionally research-oriented. Each pricing method will be implemented from first principles before being validated against established analytical solutions. Controlled experiments will then compare competing numerical methods across accuracy, convergence rate, runtime performance and sensitivity to changing market conditions.
+## Key findings
 
-The resulting library will serve as both a learning resource for quantitative finance and a demonstration of software engineering, numerical computing and quantitative research skills.
+- **SPY implied-volatility calibration.** On a fixed 18 July 2026 snapshot of 892 SPY quotes, 378 quotes (42.4%) passed the filters and all 378 calibrated successfully. Mean implied volatility was 0.185832 versus 0.189335 from Yahoo Finance, with a median absolute difference of 0.010519 and RMSE of 0.023741.
+- **Implied-volatility skew.** All three expirations showed a clear downside skew: implied volatility was around 15-17% near the forward and approached 40% at the lowest retained 27-day strikes, compared with roughly 30% at 90 days and 27-28% at 181 days on the downside. The skew flattened with maturity, and one constant volatility could not reproduce the cross-section of prices.
+- **Put-call parity.** Across 135 matched call-put pairs the median absolute parity error was $0.607573; the longest maturity had the largest median error at $1.658747.
+- **CRR convergence.** CRR prices approached the Black-Scholes benchmark as the number of steps increased, with odd-even oscillation. At 500 steps the absolute errors were 0.00005259 (ITM), 0.00399844 (ATM) and 0.00077510 (OTM), and the fitted convergence orders ranged from 0.9515 to 1.0741, close to first order.
+- **Monte Carlo variance.** Across 1,350 repeated pricing runs, empirical estimator variance decreased at fitted slopes of -1.02 to -1.05 (theory: -1) and mean standard error at slopes of -0.497 to -0.499 (theory: -0.5). Average 95% confidence-interval coverage was 94-96%, except 80% for the OTM option at 100 simulations. A follow-up precision test reached a $0.01 confidence-interval half-width at 14.5 million (ITM), 8.5 million (ATM) and 3.0 million (OTM) simulations.
 
----
+## Figures
 
-# Motivation
+![OTM SPY implied-volatility smiles against log-forward moneyness for 27, 90 and 181 days to expiry](docs/images/Pasted%20image%2020260718172219.png)
 
-My academic and professional experience has centred around mathematics, machine learning, software engineering and production data systems. However, I have limited formal exposure to quantitative finance.
+*Figure 3 of `reports/spy_market_calibration_report.md`: OTM SPY implied-volatility smiles against log-forward moneyness for the 27-, 90- and 181-day expirations.*
 
-This project bridges that gap.
+![Monte Carlo 95% confidence-interval half-width against simulation count](docs/images/mc_precision_convergence.png)
 
-Rather than attempting to build profitable trading strategies, the objective is to understand the mathematical foundations that underpin modern quantitative trading firms such as Optiver, Jane Street, IMC and SIG.
+*Monte Carlo 95% confidence-interval half-width against simulation count for ITM, ATM and OTM calls, from `reports/monte_carlo/monte_carlo_variance_rerun.ipynb`.*
 
-By implementing the underlying pricing models from scratch and analysing their behaviour, I aim to develop a deeper understanding of:
+## Installation and usage
 
-- Probability
-- Stochastic processes
-- Numerical methods
-- Scientific computing
-- Quantitative modelling
-- Financial derivatives
+Requires Python 3.13 or later and [uv](https://docs.astral.sh/uv/).
 
-The emphasis throughout the project is on learning, experimentation and mathematical reasoning rather than financial speculation.
-
----
-
-# Project Objectives
-
-The project has four primary objectives.
-
-## 1. Mathematical Understanding
-
-Develop a rigorous understanding of the mathematical principles underlying derivative pricing.
-
-Topics include:
-
-- Risk-neutral pricing
-- Brownian motion
-- Geometric Brownian Motion
-- Stochastic differential equations
-- Arbitrage-free pricing
-- Numerical approximation
-
----
-
-## 2. Software Engineering
-
-Develop a reusable, well-tested Python library implementing multiple pricing algorithms.
-
-The library should demonstrate:
-
-- Clean architecture
-- Modularity
-- Testing
-- Documentation
-- Performance awareness
-- Extensibility
-
----
-
-## 3. Quantitative Research
-
-Design controlled experiments comparing competing pricing methodologies.
-
-The project should answer questions such as:
-
-- Which algorithms converge fastest?
-- Which algorithms are computationally efficient?
-- How does numerical error change with increasing resolution?
-- How sensitive are pricing models to volatility?
-- Under what circumstances should one model be preferred over another?
-
----
-
-## 4. Scientific Communication
-
-Produce clear documentation explaining:
-
-- Mathematical assumptions
-- Implementation details
-- Experimental methodology
-- Results
-- Conclusions
-
----
-
-# Background
-
-Financial derivatives derive their value from another financial asset.
-
-One of the most common derivatives is an **option**, which provides the holder with the right—but not the obligation—to buy or sell an underlying asset at a predetermined price before or at a specified date.
-
-Determining the fair value of an option is one of the foundational problems in quantitative finance.
-
-Several mathematical approaches exist.
-
-### Analytical
-
-Closed-form equations.
+```sh
+git clone https://github.com/BobDylanSamsung/quantitative_derivatives_research_toolkit.git
+cd quantitative_derivatives_research_toolkit
+uv sync
+```
 
 Example:
 
-- Black-Scholes
-
----
-
-### Numerical
-
-Discrete approximations.
-
-Examples:
-
-- Binomial Tree
-- Finite Difference Methods
-
----
-
-### Stochastic
-
-Simulation-based methods.
-
-Examples:
-
-- Monte Carlo Simulation
-
-Each method introduces different assumptions, computational costs and implementation challenges.
-
-This project compares these approaches.
-
----
-
-# Scope
-
-## Included
-
-European Call Options
-
-European Put Options
-
-Black-Scholes pricing
-
-Binomial Tree pricing
-
-Monte Carlo pricing
-
-Greeks
-
-Implied volatility
-
-Benchmarking
-
-Statistical analysis
-
-Visualisation
-
-Technical documentation
-
----
-
-## Excluded
-
-Live trading
-
-Trading strategies
-
-Algorithmic execution
-
-Market prediction
-
-Portfolio optimisation
-
-Deep learning
-
-Alternative asset classes
-
-High-frequency trading infrastructure
-
-Exotic derivatives (initially)
-
-American options (initially)
-
----
-
-# Research Questions
-
-This project seeks to answer the following questions.
-
-## Accuracy
-
-How closely do numerical methods approximate analytical pricing models?
-
----
-
-## Convergence
-
-How quickly do numerical algorithms converge towards the theoretical solution?
-
----
-
-## Performance
-
-How does runtime scale as computational complexity increases?
-
----
-
-## Stability
-
-How sensitive are pricing algorithms to changes in:
-
-- Volatility
-- Interest rate
-- Time to expiry
-- Strike price
-
----
-
-## Engineering
-
-Which implementation techniques produce the cleanest, fastest and most reusable software?
-
----
-
-# Project Deliverables
-
-## Python Library
-
-A modular pricing library implementing multiple pricing algorithms.
-
----
-
-## Research Report
-
-A technical report documenting:
-
-- Background
-- Mathematical derivations
-- Experimental methodology
-- Results
-- Discussion
-
----
-
-## Experimental Notebooks
-
-Reproducible Jupyter notebooks containing:
-
-- Benchmarks
-- Plots
-- Statistical analysis
-
----
-
-## Documentation
-
-Comprehensive documentation including:
-
-- Installation
-- API
-- Examples
-- Mathematical notes
-
----
-
-# Repository Structure
-
-```
-quantitative-derivatives-research/
-
-│
-├── pricing/
-│   ├── black_scholes.py
-│   ├── binomial_tree.py
-│   └── monte_carlo.py
-│
-├── greeks/
-│   ├── delta.py
-│   ├── gamma.py
-│   ├── theta.py
-│   ├── vega.py
-│   └── rho.py
-│
-├── volatility/
-│   └── implied_volatility.py
-│
-├── experiments/
-│   ├── convergence.ipynb
-│   ├── runtime.ipynb
-│   ├── sensitivity.ipynb
-│   └── benchmarking.ipynb
-│
-├── tests/
-│
-├── docs/
-│
-├── report/
-│
-└── README.md
+```python
+from derivative_pricing.calibration.implied_volatility import ImpliedVolatilitySolver
+from derivative_pricing.models.market import CalibrationMarketData, MarketData
+from derivative_pricing.models.options import EuropeanOption, OptionType
+from derivative_pricing.pricing.black_scholes_model import BlackScholesModel
+from derivative_pricing.pricing.cox_ross_rubinstein_model import CoxRossRubinsteinModel
+from derivative_pricing.pricing.monte_carlo_model import MonteCarloModel
+
+option = EuropeanOption(strike=100, maturity=1, type=OptionType.CALL)
+market = MarketData(
+    spot=100,
+    risk_free_rate=0.05,
+    dividend_yield=0.0,
+    volatility=0.2,
+)
+
+bs_price = BlackScholesModel(option, market).price
+crr_price = CoxRossRubinsteinModel(option, market, steps=500).price()
+mc_result = MonteCarloModel(option, market, simulations=100_000, seed=42).simulate()
+iv = ImpliedVolatilitySolver(
+    option=option,
+    market=CalibrationMarketData(spot=100, risk_free_rate=0.05),
+    market_price=bs_price,
+).solve()
+
+print(f"Black-Scholes: {bs_price:.4f}")
+print(f"CRR (500 steps): {crr_price:.4f}")
+print(f"Monte Carlo: {mc_result.price:.4f} +/- {mc_result.standard_error:.4f}")
+print(f"Implied volatility: {iv.volatility:.4f}")
 ```
 
----
+Running this with `uv run python example.py` prints:
 
-# Success Criteria
+```text
+Black-Scholes: 10.4506
+CRR (500 steps): 10.4466
+Monte Carlo: 10.4205 +/- 0.0468
+Implied volatility: 0.2000
+```
 
-The project will be considered successful if it:
+Run the tests with:
 
-- Correctly implements multiple pricing algorithms.
-- Produces reproducible experimental results.
-- Demonstrates rigorous software engineering practices.
-- Clearly explains the underlying mathematics.
-- Provides quantitative comparisons between competing methods.
-- Serves as a portfolio-quality research project.
+```sh
+uv run pytest
+```
 
----
+## Repository layout
 
-# Future Extensions
+```text
+.
+├── .github/workflows/ci.yml
+├── data/raw/options/          # fixed SPY option-chain snapshot and metadata
+├── docs/                      # mathematical notes; docs/images holds report figures
+├── experiments/               # exploratory notebooks
+├── reports/
+│   ├── crr_convergence/       # CRR convergence notebook
+│   ├── monte_carlo/           # variance investigation report and rerun notebook
+│   └── spy_market_calibration_report.md
+├── scripts/
+│   └── download_option_chain.py
+├── src/derivative_pricing/
+│   ├── calibration/           # implied-volatility solver and option-chain tools
+│   ├── greeks/                # analytical Black-Scholes Greeks
+│   ├── models/                # option, market and result dataclasses
+│   ├── pricing/               # Black-Scholes, CRR and Monte Carlo models
+│   └── utils/                 # convergence and variance experiment helpers
+├── tests/                     # pytest suite
+├── LICENSE
+├── main.py
+├── pyproject.toml
+├── README.md
+└── uv.lock
+```
 
-Possible future work includes:
+## Possible extensions
 
-- American Options
-- Barrier Options
-- Asian Options
-- Finite Difference Methods
-- Longstaff-Schwartz
-- Variance Reduction
-- GPU Monte Carlo
-- Parallel Simulation
-- Heston Model
-- SABR Model
-
----
-
-# Guiding Principles
-
-Throughout this project, every design decision should align with the following principles.
-
-## Learn before implementing
-
-The objective is not simply to write code.
-
-Every implementation should be preceded by understanding the mathematics that motivates it.
-
----
-
-## Prefer understanding over optimisation
-
-A clear implementation is preferable to an overly optimised one until correctness has been established.
-
----
-
-## Validate everything
-
-Every implementation should be compared against known analytical solutions or published reference values.
-
----
-
-## Measure rather than assume
-
-Performance claims should be supported through controlled benchmarking and reproducible experiments.
-
----
-
-## Build research software
-
-This repository should resemble the output of a quantitative researcher rather than a software engineer.
-
-Code exists to support experimentation, analysis and reproducibility.
-
----
-
-# Intended Audience
-
-This repository is written for:
-
-- Quantitative trading recruiters
-- Quantitative researchers
-- Software engineers
-- Students learning quantitative finance
-- Future collaborators
-- Future versions of ChatGPT assisting with the project
-
-The documentation assumes a strong mathematical and programming background but does not assume prior knowledge of quantitative finance.
-
----
-
-# Long-Term Vision
-
-The ultimate goal is to build a portfolio-quality quantitative research project that demonstrates:
-
-- Mathematical maturity
-- Scientific thinking
-- Numerical computing
-- Software engineering
-- Performance analysis
-- Technical communication
-
-By the completion of the project, I should not simply know **how** to price an option—I should understand **why** different pricing methods exist, **when** each should be used and **what** mathematical assumptions underpin them.
+- American, barrier and Asian options
+- Finite difference methods and Longstaff-Schwartz
+- Variance reduction, parallel and GPU Monte Carlo
+- Heston and SABR stochastic-volatility models

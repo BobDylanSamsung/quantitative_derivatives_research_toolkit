@@ -3,6 +3,7 @@ name = "quantitative-derivatives-research-toolkit"
 version = "0.1.0"
 description = "A comparative study of analytical and numerical methods for derivative pricing."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.13"
 authors = [
     { name = "Dylan Herdan" },

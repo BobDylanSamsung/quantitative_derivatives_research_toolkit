@@ -8,7 +8,7 @@ from IPython.display import clear_output
 from derivative_pricing.models.market import MarketData
 from derivative_pricing.models.options import EuropeanOption, OptionType
 from derivative_pricing.pricing.black_scholes_model import BlackScholesModel
-from derivative_pricing.pricing.cox_ross_rubenstein_model import CoxRossRubinsteinModel
+from derivative_pricing.pricing.cox_ross_rubinstein_model import CoxRossRubinsteinModel
 
 
 def plot_price_convergence(
